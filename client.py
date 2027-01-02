@@ -15,7 +15,7 @@ import os
 import urllib.request
 from typing import Any
 
-STANDBY_URL = "https://api-scope--career-site-ats-jobs-api.apify.actor"
+STANDBY_URL = "https://api.apify.com/v2/acts/api_scope~career-site-ats-jobs-api/run-sync-get-dataset-items"
 
 
 def fetch_hiring_companies(
@@ -45,8 +45,9 @@ def fetch_hiring_companies(
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        items = json.loads(resp.read().decode("utf-8")).get("items") or []
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    items = data if isinstance(data, list) else (data.get("items") or [])
     return [r for r in items if int(r.get("openJobsCount") or r.get("open_jobs_count") or 0) >= min_open_roles]
 
 
